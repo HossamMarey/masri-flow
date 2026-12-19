@@ -1,5 +1,33 @@
 # Masri Flow — Egyptian Arabic Voice Dictation for Windows (v0.3 beta)
 
+**Hold a key, speak Egyptian Arabic (mixed with English if you like), let go, and the text is typed wherever your cursor is, in any Windows app.**
+
+Masri Flow is built for the way Egyptians actually talk: Egyptian Arabic with English words and whole English sentences mixed in. English terms stay in Latin letters (`الـ client`, not `الكلاينت`), numbers come out as digits, filler sounds are removed, and your words are never translated or rephrased.
+
+### Two modes
+- **☁ Cloud (default):** audio goes to Google Gemini (`gemini-3.5-flash-lite`, standard API), which transcribes and cleans it up in one request, typically in about a second. Before upload, silence is trimmed on your machine with Silero VAD (Gemini bills audio by the second) and the audio is compressed to Ogg/Opus at 24 kbps (MP3 fallback). Needs internet and a free [Gemini API key](https://aistudio.google.com/apikey).
+- **💻 Local (offline):** an Egyptian-tuned Whisper model runs on your machine through faster-whisper, on an NVIDIA GPU or the CPU, and audio never leaves your computer. An optional "Enhance text with Cloud AI" switch sends **text only** to an LLM to fix English terms, numbers and punctuation.
+
+### Features
+- On-demand model manager: no models are bundled; download, cancel, resume, select and delete them from Settings. The CUDA runtime (cuBLAS/cuDNN) is downloaded on demand too.
+- Configurable dictation key, Left Ctrl by default: Ctrl, Alt, Shift (left or right), Caps Lock, F1–F12, mouse side buttons, or any key via "Detect key…". Hold-to-talk or press-to-toggle. Shortcuts like Ctrl+C keep working.
+- Long recordings are transcribed in chunks while you're still talking.
+- API keys are stored in Windows Credential Manager, never in plain files.
+- Tray icon and a small floating pill above the taskbar.
+
+### Quick start
+Requires Windows 10/11 (x64), Python 3.11 or 3.12, and [uv](https://docs.astral.sh/uv/).
+```powershell
+git clone https://github.com/HossamMarey/masri-flow.git
+cd masri-flow
+uv run masri-flow
+```
+On first launch, paste a Gemini API key, or pick Local mode and download a model. Then hold **Left Ctrl** and talk. Run the tests with `uv run python -m pytest`.
+
+Contributions and issues are welcome. The rest of this README is in Egyptian Arabic.
+
+---
+
 إملاء صوتي بالعامية المصرية (ومعاها إنجليزي) في أي برنامج على ويندوز. فيه وضعين تختار بينهم من الإعدادات.
 
 ## الوضعين
@@ -35,7 +63,8 @@
 ## التشغيل
 اضغط مرتين على `run.bat`، أو من التيرمينال:
 ```powershell
-cd D:\STUDIO\ffff
+git clone https://github.com/HossamMarey/masri-flow.git
+cd masri-flow
 uv run masri-flow
 ```
 أول مرة هتظهر لك شاشة ترحيب: يا تحط مفتاح Gemini وتبدأ على طول، يا تختار Local وتحمّل موديل.

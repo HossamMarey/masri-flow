@@ -21,6 +21,10 @@ dependencies = [
     "av>=12.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/HossamMarey/masri-flow"
+Issues = "https://github.com/HossamMarey/masri-flow/issues"
+
 [project.optional-dependencies]
 # Developers only: CUDA DLLs from pip. End users get them on demand (Settings > Mode > Local > GPU runtime).
 gpu = ["nvidia-cublas-cu12>=12.4.0", "nvidia-cudnn-cu12>=9.1.0"]
