@@ -13,6 +13,8 @@ from typing import Callable
 
 import customtkinter as ctk
 
+from masri_flow.ui import theme
+
 logger = logging.getLogger(__name__)
 
 POLL_MS = 30
@@ -54,8 +56,7 @@ class UiHost:
     # ------------------------------------------------------------------ internals
 
     def _run(self) -> None:
-        ctk.set_appearance_mode("dark")
-        ctk.set_default_color_theme("blue")
+        theme.init_theme()
         root = ctk.CTk()
         root.withdraw()
         root.title("Masri Flow")

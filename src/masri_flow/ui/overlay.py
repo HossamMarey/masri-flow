@@ -12,6 +12,7 @@ import tkinter as tk
 from ctypes import wintypes
 from typing import Callable
 
+from masri_flow.ui import theme
 from masri_flow.ui.host import UiHost
 
 GWL_EXSTYLE = -20
@@ -23,22 +24,22 @@ SPI_GETWORKAREA = 0x0030
 KEY_COLOR = "#010203"  # becomes transparent so the pill can have rounded ends
 
 COLORS = {
-    "bg": "#14171F",
-    "border": "#2A3142",
-    "text": "#F2F4F8",
-    "muted": "#9AA4B8",
-    "idle": "#4B5675",
-    "recording": "#EF4444",
-    "transcribing": "#F59E0B",
-    "loading": "#38BDF8",
-    "done": "#22C55E",
-    "error": "#F43F5E",
+    "bg": theme.SIDEBAR_BG,
+    "border": "#3E3C38",
+    "text": "#FFFFFF",
+    "muted": theme.DARK_CARD_MUTED,
+    "idle": theme.SIDEBAR_ACTIVE_BG,
+    "recording": theme.CORAL_ON_DARK,
+    "transcribing": theme.SIDEBAR_ACTIVE_BG,
+    "loading": theme.INFO_BRIGHT,
+    "done": theme.OK_BRIGHT,
+    "error": theme.ERR_BRIGHT,
 }
 
 # (width, height) in 96-dpi pixels
-SIZE_ACTIVE = (340, 44)
-SIZE_IDLE = (54, 10)
-SIZE_IDLE_HOVER = (250, 32)
+SIZE_ACTIVE = (360, 46)
+SIZE_IDLE = (56, 12)
+SIZE_IDLE_HOVER = (274, 34)
 
 
 def _work_area_bottom_center(width: int, height: int, lift: int) -> tuple[int, int]:
@@ -80,7 +81,7 @@ class StatusOverlay:
         self._progress: float | None = None
         self._hover = False
         self._idle_enabled = True
-        self._hint = "Click or hold Right Ctrl to dictate"
+        self._hint = "Click or hold Left Ctrl to dictate"
         self._hide_job: str | None = None
         self._visible = False
         self._menu: tk.Menu | None = None
@@ -224,7 +225,7 @@ class StatusOverlay:
         assert self._canvas is not None
         r = (y1 - y0) / 2
         points = [x0 + r, y0, x1 - r, y0, x1, y0, x1, y1, x1 - r, y1, x0 + r, y1, x0, y1, x0, y0]
-        self._canvas.create_polygon(points, smooth=True, fill=fill, outline=outline, width=1)
+        self._canvas.create_polygon(points, smooth=True, fill=fill, outline=outline, width=1.5)
 
     def _redraw(self) -> None:
         win, canvas = self._win, self._canvas
@@ -240,18 +241,19 @@ class StatusOverlay:
         win.geometry(f"{w}x{h}+{x}+{y}")
         canvas.config(width=w, height=h)
         canvas.delete("all")
-        self._rounded(0, 0, w - 1, h - 1, COLORS["bg"], COLORS["border"])
+        outline = COLORS["recording"] if self._state == "recording" else COLORS["border"]
+        self._rounded(1, 1, w - 2, h - 2, COLORS["bg"], outline)
+        fam = theme.font_family()
 
         if self._state == "idle":
-            color = COLORS["idle"]
             if self._hover:
-                self._dot(self._px(18), h / 2, 5, COLORS["done"])
+                self._dot(self._px(18), h / 2, 5, COLORS["idle"])
                 canvas.create_text(
                     self._px(32), h / 2, text=self._hint, anchor="w",
-                    fill=COLORS["text"], font=("Segoe UI", 9),
+                    fill=COLORS["text"], font=(fam, 9, "bold"),
                 )
             else:
-                self._dot(w / 2, h / 2, 2, color)
+                self._dot(w / 2, h / 2, 2.5, COLORS["idle"])
         else:
             self._dot(self._px(22), h / 2, 6, COLORS.get(self._state, COLORS["loading"]))
             text = self._message
@@ -259,13 +261,13 @@ class StatusOverlay:
                 text = text[:44] + "…"
             canvas.create_text(
                 self._px(40), h / 2, text=text or "Masri Flow", anchor="w",
-                fill=COLORS["text"], font=("Segoe UI", 10, "bold"),
+                fill=COLORS["text"], font=(fam, 10, "bold"),
             )
             if self._progress is not None:
                 p = max(0.0, min(1.0, self._progress))
                 y0 = h - self._px(5)
                 canvas.create_rectangle(
-                    self._px(14), y0, self._px(14) + int((w - self._px(28)) * p), y0 + self._px(2),
+                    self._px(16), y0, self._px(16) + int((w - self._px(32)) * p), y0 + self._px(2),
                     fill=COLORS.get(self._state, COLORS["loading"]), outline="",
                 )
             self._draw_bars(w, h)
@@ -282,11 +284,11 @@ class StatusOverlay:
         assert self._canvas is not None
         recording = self._state == "recording"
         weights = (0.6, 0.9, 1.0, 0.85, 0.55)
-        base_x = w - self._px(54)
+        base_x = w - self._px(56)
         bottom = h - self._px(14)
         for i, weight in enumerate(weights):
-            level = min(1.0, self._level * weight + 0.12) if recording else 0.0
-            bar_h = self._px(3 + 11 * level)
+            level = min(1.0, self._level * weight + 0.14) if recording else 0.0
+            bar_h = self._px(3 + 12 * level)
             x0 = base_x + i * self._px(8)
             self._canvas.create_rectangle(
                 x0, bottom - bar_h, x0 + self._px(4), bottom, tags="bar",
@@ -295,7 +297,7 @@ class StatusOverlay:
 
     def _tick(self) -> None:
         """Animate the live mic-level bars while recording."""
-        if self._canvas is None or self._state != "recording":
+        if self._canvas is None or self._state != "recording" or not self._canvas.winfo_exists():
             return
         self._canvas.delete("bar")
         w, h = (self._px(v) for v in SIZE_ACTIVE)
