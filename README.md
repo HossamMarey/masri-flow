@@ -1,5 +1,7 @@
 # Masri Flow — Egyptian Arabic Voice Dictation for Windows (v0.3 beta)
 
+[![Tests](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Hold a key, speak Egyptian Arabic (mixed with English if you like), let go, and the text is typed wherever your cursor is, in any Windows app.**
 
 Masri Flow is built for the way Egyptians actually talk: Egyptian Arabic with English words and whole English sentences mixed in. English terms stay in Latin letters (`الـ client`, not `الكلاينت`), numbers come out as digits, filler sounds are removed, and your words are never translated or rephrased.
