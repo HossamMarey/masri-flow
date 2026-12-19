@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "refine-web-design": {
+      "commit": "881479f58a431251e9b73814458576ab5355f5f5",
+      "computedHash": "58e952d7846805ddac79fe51444613a416d09881370af7e708d37b0fcc5aaa23",
+      "skillPath": "skills/refine-web-design/SKILL.md",
+      "source": "awesome-skills/refine-web-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
