@@ -44,6 +44,7 @@ class OnboardingWindow:
         win.resizable(False, False)
         win.configure(fg_color=theme.SIDEBAR_BG)
         win.protocol("WM_DELETE_WINDOW", self._close)
+        theme.set_window_icon(win)
         win.after(250, win.lift)
         win.after(300, win.focus_force)
         self._win = win

@@ -11,6 +11,8 @@ from masri_flow import paths, secrets_store
 
 logger = logging.getLogger(__name__)
 
+SETTINGS_VERSION = 2
+
 
 @dataclass(frozen=True)
 class ModelSpec:
@@ -162,7 +164,10 @@ class AppSettings:
 
     # --- App ---
     show_idle_pill: bool = True       # small always-visible floating pill you can click to dictate
-    start_with_windows: bool = False
+    start_with_windows: bool = True   # open quietly in the tray at Windows sign-in
+
+    # Bumped when a migration must run once on existing settings files (see _migrate_settings).
+    settings_version: int = SETTINGS_VERSION
 
     @property
     def llm_enabled(self) -> bool:
@@ -228,6 +233,21 @@ def _migrate_v02_fields(raw: dict) -> bool:
     return changed
 
 
+def _migrate_settings_version(raw: dict) -> bool:
+    """Run one-time upgrades for settings files written by older versions."""
+    version = raw.get("settings_version", 1)
+    if not isinstance(version, int):
+        version = 1
+    if version >= SETTINGS_VERSION:
+        return False
+    if version < 2:
+        # v0.4: starting with Windows became the default. Older files saved `false` only
+        # because that was the old default, so switch it on once; the user can turn it off.
+        raw["start_with_windows"] = True
+    raw["settings_version"] = SETTINGS_VERSION
+    return True
+
+
 def is_first_run() -> bool:
     return not settings_path().exists()
 
@@ -249,6 +269,7 @@ def load_settings() -> AppSettings:
     plaintext_keys_found = "llm_api_keys" in raw
     _migrate_plaintext_keys(raw)
     migrated = _migrate_v02_fields(raw)
+    migrated |= _migrate_settings_version(raw)
     valid_fields = set(AppSettings.__dataclass_fields__)
     settings = AppSettings(**{k: v for k, v in raw.items() if k in valid_fields})
     if settings.model_id not in MODELS:

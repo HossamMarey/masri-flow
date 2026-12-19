@@ -28,18 +28,24 @@ GLYPH_COLORS = {
 }
 
 
-def make_icon_image(state: str = "idle") -> Image.Image:
-    size = 64
+def make_icon_image(state: str = "idle", size: int = 64) -> Image.Image:
+    """The mic icon, drawn on a 64-unit grid and scaled to ``size`` pixels (the .exe icon uses 256)."""
+    k = size / 64
+
+    def s(*values: float) -> tuple[int, ...]:
+        return tuple(round(v * k) for v in values)
+
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     bg = STATE_COLORS.get(state, STATE_COLORS["idle"])
     fg = GLYPH_COLORS.get(state, (255, 255, 255))
-    draw.rounded_rectangle((4, 4, size - 4, size - 4), radius=18, fill=bg)
+    width = max(1, round(4 * k))
+    draw.rounded_rectangle(s(4, 4, 60, 60), radius=round(18 * k), fill=bg)
     # Simple microphone glyph
-    draw.rounded_rectangle((24, 14, 40, 36), radius=8, fill=fg)
-    draw.arc((18, 22, 46, 44), start=0, end=180, fill=fg, width=4)
-    draw.line((32, 44, 32, 52), fill=fg, width=4)
-    draw.line((23, 52, 41, 52), fill=fg, width=4)
+    draw.rounded_rectangle(s(24, 14, 40, 36), radius=round(8 * k), fill=fg)
+    draw.arc(s(18, 22, 46, 44), start=0, end=180, fill=fg, width=width)
+    draw.line(s(32, 44, 32, 52), fill=fg, width=width)
+    draw.line(s(23, 52, 41, 52), fill=fg, width=width)
     return img
 
 

@@ -1,6 +1,6 @@
 [project]
 name = "masri-flow"
-version = "0.3.0b0"
+dynamic = ["version"]
 description = "Egyptian Arabic voice dictation for Windows: Gemini cloud mode or offline local models"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -36,6 +36,9 @@ masri-flow = "masri_flow.app:main"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.version]
+path = "src/masri_flow/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/masri_flow"]
 
@@ -46,6 +49,9 @@ required-environments = [
 
 
 [dependency-groups]
+build = [
+    "pyinstaller>=6.22.3",
+]
 dev = ["pytest>=8.0"]
 
 [tool.pytest.ini_options]

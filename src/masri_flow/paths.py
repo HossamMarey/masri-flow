@@ -12,9 +12,11 @@ import shutil
 import sys
 from pathlib import Path
 
+from masri_flow import __version__
+
 APP_NAME = "MasriFlow"
 APP_DISPLAY_NAME = "Masri Flow"
-APP_VERSION = "0.3.0-beta"
+APP_VERSION = __version__
 
 FROZEN: bool = bool(getattr(sys, "frozen", False))
 

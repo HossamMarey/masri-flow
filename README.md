@@ -1,6 +1,6 @@
-# Masri Flow — Egyptian Arabic Voice Dictation for Windows (v0.3 beta)
+# Masri Flow — Egyptian Arabic Voice Dictation for Windows
 
-[![Tests](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HossamMarey/masri-flow/actions/workflows/tests.yml) [![Latest release](https://img.shields.io/github/v/release/HossamMarey/masri-flow?include_prereleases)](https://github.com/HossamMarey/masri-flow/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Hold a key, speak Egyptian Arabic (mixed with English if you like), let go, and the text is typed wherever your cursor is, in any Windows app.**
 
@@ -15,9 +15,16 @@ Masri Flow is built for the way Egyptians actually talk: Egyptian Arabic with En
 - Configurable dictation key, Left Ctrl by default: Ctrl, Alt, Shift (left or right), Caps Lock, F1–F12, mouse side buttons, or any key via "Detect key…". Hold-to-talk or press-to-toggle. Shortcuts like Ctrl+C keep working.
 - Long recordings are transcribed in chunks while you're still talking.
 - API keys are stored in Windows Credential Manager, never in plain files.
-- Tray icon and a small floating pill above the taskbar.
+- Tray icon and a small floating pill above the taskbar. Starts automatically when you sign in to Windows (you can turn it off in Settings).
 
-### Quick start
+### Install
+1. Download **MasriFlow-Setup-&lt;version&gt;.exe** from the [latest release](https://github.com/HossamMarey/masri-flow/releases/latest) and run it. It installs for your user only, so no admin rights are needed.
+2. The installer isn't code-signed yet, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**.
+3. Masri Flow appears as a mic icon near the clock. Paste a Gemini API key (or pick Local mode), then hold **Left Ctrl** and talk.
+
+Uninstall it from **Settings > Apps** in Windows.
+
+### Run from source
 Requires Windows 10/11 (x64), Python 3.11 or 3.12, and [uv](https://docs.astral.sh/uv/).
 ```powershell
 git clone https://github.com/HossamMarey/masri-flow.git
@@ -25,6 +32,15 @@ cd masri-flow
 uv run masri-flow
 ```
 On first launch, paste a Gemini API key, or pick Local mode and download a model. Then hold **Left Ctrl** and talk. Run the tests with `uv run python -m pytest`.
+
+### Build and release
+- `packaging\build.ps1` builds `dist\MasriFlow\MasriFlow.exe` (PyInstaller) and `dist\MasriFlow-Setup-<version>.exe` (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)). Add `-SkipInstaller` to build only the app.
+- The version lives only in `src/masri_flow/__init__.py`. To publish a release:
+  ```powershell
+  uv run python packaging/bump_version.py 0.4.1 --tag   # commits "Release v0.4.1" and tags v0.4.1
+  git push origin main --follow-tags
+  ```
+  Pushing the tag runs the [Release workflow](.github/workflows/release.yml): it runs the tests, builds the installer on Windows and publishes it as a GitHub Release. Versions like `0.5.0b1` are published as pre-releases. You can also run the workflow by hand from the Actions tab to build an installer from any branch without publishing it.
 
 Contributions and issues are welcome. The rest of this README is in Egyptian Arabic.
 
@@ -62,7 +78,12 @@ Contributions and issues are welcome. The rest of this README is in Egyptian Ara
 
 **الـ GPU runtime:** مكتبات NVIDIA CUDA (cuBLAS و cuDNN) حجمها ~1.8 GB، فهي كمان مش جوه البرنامج. لو اخترت GPU في الوضع المحلي، بتتحمّل مرة واحدة (~1.2 GB) من نفس الشاشة، وفيها إلغاء واستكمال برضه. من غيرها الموديلز بتشتغل على الـ CPU.
 
-## التشغيل
+## التسطيب
+نزّل **MasriFlow-Setup** من [آخر Release](https://github.com/HossamMarey/masri-flow/releases/latest) وشغّله. بيتسطب لحسابك بس، فمش محتاج صلاحيات Admin. لو ويندوز طلّع تحذير SmartScreen، دوس **More info** وبعدين **Run anyway**، لأن البرنامج لسه مش موقّع رقمياً.
+
+البرنامج بيفتح لوحده كل ما تفتح الجهاز، كأيقونة مايك جنب الساعة. تقدر تقفل ده من **Settings ← Dictation ← App Preferences ← Start Masri Flow when I sign in to Windows**.
+
+## التشغيل من الكود
 اضغط مرتين على `run.bat`، أو من التيرمينال:
 ```powershell
 git clone https://github.com/HossamMarey/masri-flow.git
