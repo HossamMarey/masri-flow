@@ -1,0 +1,1 @@
+{"name":"masri-llm-sidecar","version":"0.1.0","private":true,"type":"module","description":"Local LLM text-refinement sidecar using Vercel AI SDK","dependencies":{"@ai-sdk/anthropic":"^4.0.125","@ai-sdk/google":"^4.0.146","@ai-sdk/groq":"^4.0.99","@ai-sdk/openai":"^4.0.141","@ai-sdk/openai-compatible":"^3.0.109","ai":"^7.1.15","zod":"^4.6.7"}}
