@@ -12,11 +12,19 @@ from masri_flow import paths
 from masri_flow.config import MODELS, AppSettings, hotkey_label
 
 STATE_COLORS = {
-    "idle": (34, 197, 94),          # Green
-    "recording": (239, 68, 68),     # Red
-    "transcribing": (245, 158, 11), # Amber
-    "loading": (56, 189, 248),      # Sky blue
+    "idle": (35, 34, 32),           # Warm charcoal (matches sidebar)
+    "recording": (250, 100, 60),    # Coral-orange
+    "transcribing": (250, 212, 91), # Butter yellow
+    "loading": (125, 211, 252),     # Sky blue
     "error": (244, 63, 94),         # Rose
+}
+
+GLYPH_COLORS = {
+    "idle": (250, 212, 91),         # Butter yellow mic on charcoal
+    "recording": (255, 255, 255),
+    "transcribing": (27, 26, 24),   # Dark ink on yellow
+    "loading": (27, 26, 24),        # Dark ink on sky
+    "error": (255, 255, 255),
 }
 
 
@@ -25,12 +33,13 @@ def make_icon_image(state: str = "idle") -> Image.Image:
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     bg = STATE_COLORS.get(state, STATE_COLORS["idle"])
-    draw.ellipse((4, 4, size - 4, size - 4), fill=bg)
-    # Simple microphone glyph in white
-    draw.rounded_rectangle((24, 14, 40, 36), radius=8, fill=(255, 255, 255))
-    draw.arc((18, 22, 46, 44), start=0, end=180, fill=(255, 255, 255), width=4)
-    draw.line((32, 44, 32, 52), fill=(255, 255, 255), width=4)
-    draw.line((23, 52, 41, 52), fill=(255, 255, 255), width=4)
+    fg = GLYPH_COLORS.get(state, (255, 255, 255))
+    draw.rounded_rectangle((4, 4, size - 4, size - 4), radius=18, fill=bg)
+    # Simple microphone glyph
+    draw.rounded_rectangle((24, 14, 40, 36), radius=8, fill=fg)
+    draw.arc((18, 22, 46, 44), start=0, end=180, fill=fg, width=4)
+    draw.line((32, 44, 32, 52), fill=fg, width=4)
+    draw.line((23, 52, 41, 52), fill=fg, width=4)
     return img
 
 
