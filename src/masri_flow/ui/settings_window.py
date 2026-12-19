@@ -129,6 +129,7 @@ class SettingsWindow:
         win.minsize(780, 600)
         win.configure(fg_color=theme.SIDEBAR_BG)
         win.protocol("WM_DELETE_WINDOW", self._close)
+        theme.set_window_icon(win)
         self._win = win
         self._vars = {}
         self._key_rows = {}
@@ -690,6 +691,14 @@ class SettingsWindow:
         ar = self._switch(app_body, "restore_clipboard", "Restore my clipboard after pasting", 0)
         ar = self._switch(app_body, "show_idle_pill", "Show the floating pill when idle", ar)
         ar = self._switch(app_body, "start_with_windows", "Start Masri Flow when I sign in to Windows", ar)
+        ctk.CTkLabel(
+            app_body,
+            text="It opens quietly as the mic icon near the clock, ready for your dictation key.",
+            text_color=theme.MUTED,
+            font=theme.font(12),
+            anchor="w",
+        ).grid(row=ar, column=0, columnspan=3, sticky="w", padx=(4, 0))
+        ar += 1
         ctk.CTkLabel(
             app_body,
             text=f"Settings & logs folder:  {paths.app_data_dir()}",

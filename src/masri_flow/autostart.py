@@ -26,17 +26,38 @@ def launch_command() -> str | None:
     return f'"{interpreter}" -m masri_flow.app'
 
 
-def is_enabled() -> bool:
+def registered_command() -> str | None:
+    """The command currently in the Run key, or None when start-at-login is off."""
     if sys.platform != "win32":
-        return False
+        return None
     import winreg
 
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
-            winreg.QueryValueEx(key, VALUE_NAME)
-            return True
+            value, _ = winreg.QueryValueEx(key, VALUE_NAME)
+            return str(value)
     except OSError:
-        return False
+        return None
+
+
+def is_enabled() -> bool:
+    return registered_command() is not None
+
+
+def sync(enabled: bool) -> bool:
+    """Make the Run key match the setting, and point it at this copy of the app.
+
+    Rewriting the command on every launch keeps it valid after an update or a move to a
+    different install folder. Returns True when nothing had to change or the update worked.
+    """
+    current = registered_command()
+    if enabled:
+        if current == launch_command():
+            return True
+        return set_enabled(True)
+    if current is None:
+        return True
+    return set_enabled(False)
 
 
 def set_enabled(enabled: bool) -> bool:

@@ -1,3 +1,5 @@
-"""Masri Flow — Local Egyptian Arabic voice dictation for Windows."""
+"""Masri Flow: Egyptian Arabic voice dictation for Windows."""
 
-__version__ = "0.3.0b0"
+# The single source of the app version: pyproject.toml, the installer and GitHub releases read it.
+# Bump it with `python packaging/bump_version.py X.Y.Z`.
+__version__ = "0.4.0"

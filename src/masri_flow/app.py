@@ -175,8 +175,7 @@ class MasriFlowApp:
         self._overlay.set_hint(self._hint_text())
         self._hotkeys.configure(self._settings.hotkey, self._settings.mode)
         self._hotkeys.start()
-        if self._settings.start_with_windows != autostart.is_enabled():
-            autostart.set_enabled(self._settings.start_with_windows)
+        autostart.sync(self._settings.start_with_windows)
 
         if self._first_run and self._gemini.api_key():
             self._first_run = False  # key already available (saved earlier or GEMINI_API_KEY): just start

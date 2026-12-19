@@ -125,6 +125,27 @@ def font(size: int = 13, weight: str = "normal") -> ctk.CTkFont:
     return ctk.CTkFont(family=_FONT_ACTIVE_FAMILY, size=size, weight=weight)
 
 
+def set_window_icon(win: Any) -> None:
+    """Show the Masri Flow mic in the title bar and taskbar instead of CustomTkinter's default.
+
+    CTkToplevel sets its own icon about 200 ms after creation, so ours is applied after that.
+    """
+
+    def apply() -> None:
+        try:
+            from PIL import ImageTk
+
+            from masri_flow.ui.tray import make_icon_image
+
+            photos = [ImageTk.PhotoImage(make_icon_image("idle", size), master=win) for size in (64, 32, 16)]
+            win.iconphoto(False, *photos)
+            win._masri_icon_photos = photos  # keep a reference, or Tk drops the images
+        except Exception:  # noqa: BLE001 - cosmetic only
+            logger.debug("Could not set the window icon", exc_info=True)
+
+    win.after(300, apply)
+
+
 # ------------------------------------------------------------------ Crisp Icons
 
 
